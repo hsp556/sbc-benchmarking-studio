@@ -35,7 +35,7 @@ function ExportCard({ job, onChange }: { job: Job; onChange: (j: Job) => void })
           <Notice kind="info">The Excel file stays on the runner PC{job.runner ? ` (${job.runner})` : ''}. Its folder is in the last step of the progress list.</Notice>
         )}
         {job.shared_path && !waiting && <Notice kind="info">Saved to SharePoint: <span className="break-all font-medium">{job.shared_path}</span></Notice>}
-        {job.shared_error && !waiting && <Notice kind="warn">{job.shared_error}. The file is still available{job.export_state === 'done' ? ' from the download button' : ' on the runner PC'}.</Notice>}
+        {job.shared_error && !waiting && <Notice kind="warn">{job.shared_error}. The file is still available{job.export_state === 'done' && job.export_file ? ' from the download button' : ' on the runner PC'}.</Notice>}
         {waiting && <Notice kind="info">{job.export_state === 'approved' ? `Approved by ${job.approved_by}. Waiting for the runner.` : 'Exporting: the runner is rebuilding the search, then it displays and exports the results. This takes about five minutes.'}</Notice>}
         {job.export_state === 'failed' && <Notice kind="bad">{job.export_error ?? 'The export failed.'}</Notice>}
         {error && <Notice kind="bad">{error}</Notice>}

@@ -21,11 +21,14 @@ office PCs (they need the logged-in Chrome) and call the hosted Studio over HTTP
 $env:AWS_PROFILE='taiga'; $env:AWS_REGION='ap-south-1'
 $R='600627321277.dkr.ecr.ap-south-1.amazonaws.com'
 aws ecr get-login-password | docker login --username AWS --password-stdin $R
-docker build --platform linux/amd64 -t "$R/bm-studio:latest" .   # from the repo root
-docker push "$R/bm-studio:latest"
-aws ecs update-service --cluster taiga-dev --service bm-studio-dev --force-new-deployment
+$T="$(git rev-parse --short HEAD)-$(Get-Date -Format yyyyMMddHHmm)"
+docker build --platform linux/amd64 -t "$R/bm-studio:$T" .   # from the repo root
+docker push "$R/bm-studio:$T"
+cd deploy; $env:IMAGE_TAG=$T; npx cdk diff; npx cdk deploy   # the diff should change only the image tag
 ```
-Infra changes: `cd deploy; npm install; npx cdk diff; npx cdk deploy` (check the diff touches only `bm-studio-dev`).
+The task definition pins the tag it was deployed with (`IMAGE_TAG`, default `latest`), so pushing `:latest` and
+forcing a new deployment restarts the old image. Infra changes: the same `cdk diff` / `cdk deploy`, always with
+`IMAGE_TAG` set to the tag that is live (check the diff touches only `bm-studio-dev`).
 Build the image on a PC that has `sop/past-searches.json` and `sop/prowess-product-groups.json`: they are copied in when
 present (Prowess plans need the second).
 
